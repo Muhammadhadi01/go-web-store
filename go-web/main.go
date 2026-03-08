@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/gorilla/mux"
 	"github.com/gorilla/sessions"
@@ -47,9 +48,19 @@ func init() {
 	gob.Register([]CartItem{})
 }
 
+// getDBConnectionString returns database connection string from environment or default
+func getDBConnectionString() string {
+	// Check for DATABASE_URL environment variable (for Render/Cloud deployment)
+	if dbURL := os.Getenv("DATABASE_URL"); dbURL != "" {
+		return dbURL
+	}
+	// Default local connection
+	return "user=postgres password=1234 dbname=go_web sslmode=disable"
+}
+
 func main() {
-	// Connect to PostgreSQL
-	connStr := "user=postgres password=1234 dbname=go_web sslmode=disable"
+	// Get database connection string from environment or use default (local)
+	connStr := getDBConnectionString()
 	var err error
 	db, err = sql.Open("postgres", connStr)
 	if err != nil {
@@ -65,15 +76,14 @@ func main() {
 
 	// Initialize session
 	// Initialize session
-store = sessions.NewCookieStore([]byte("secret-key-change-this"))
-store.Options = &sessions.Options{
-    Path:     "/",
-    MaxAge:   86400 * 7, // 7 days
-    HttpOnly: true,
-    Secure:   false, // Set true jika sudah HTTPS
-    SameSite: http.SameSiteLaxMode,
-}
-
+	store = sessions.NewCookieStore([]byte("secret-key-change-this"))
+	store.Options = &sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7, // 7 days
+		HttpOnly: true,
+		Secure:   false, // Set true jika sudah HTTPS
+		SameSite: http.SameSiteLaxMode,
+	}
 
 	// Initialize templates
 	tmpl = loadTemplates()

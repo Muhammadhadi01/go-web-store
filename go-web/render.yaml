@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: go-web-store
+    env: go
+    buildCommand: go build -o app .
+    startCommand: ./app
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DB_HOST
+        value: postgres
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_USER
+        fromDatabase:
+          name: go-web-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: go-web-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: go-web-db
+          property: database
+      - key: SESSION_SECRET
+        value: "your-secret-key-change-this"
+
+databases:
+  - name: go-web-db
+    plan: free
+    databaseName: goweb
+    user: goweb
+
