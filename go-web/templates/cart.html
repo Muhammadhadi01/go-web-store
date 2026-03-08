@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang - TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-bag me-2"></i>TokoOnline
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Beranda</a>
+                <a class="nav-link" href="/orders"><i class="fas fa-box me-1"></i>Pesanan</a>
+                <a class="nav-link btn btn-light text-primary ms-2" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Content -->
+    <div class="container py-5">
+        <h2 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>Keranjang Belanja</h2>
+        
+        {{if .cart}}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                        <th>Subtotal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .cart}}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="/uploads/{{.Image}}" alt="{{.Name}}" style="width: 50px; height: 50px; object-fit: cover;" class="me-3 rounded">
+                                <span>{{.Name}}</span>
+                            </div>
+                        </td>
+                        <td>Rp {{.Price}}</td>
+                        <td>{{.Qty}}</td>
+                        <td>Rp {{.Subtotal}}</td>
+                        <td>
+                            <a href="/cart/delete?id={{.ID}}" class="btn btn-sm btn-danger" onclick="return confirm('Hapus produk ini?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Total:</td>
+                        <td colspan="2" class="fw-bold text-primary">Rp {{.total}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="text-end mt-4">
+            <a href="/" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Lanjut Belanja
+            </a>
+            <a href="/checkout" class="btn btn-success">
+                <i class="fas fa-credit-card me-1"></i>Checkout
+            </a>
+        </div>
+        {{else}}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+            <h4>Keranjang Anda Kosong</h4>
+            <p>Silakan pilih produk terlebih dahulu</p>
+            <a href="/" class="btn btn-primary">Belanja Sekarang</a>
+        </div>
+        {{end}}
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 TokoOnline. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

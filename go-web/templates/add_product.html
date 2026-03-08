@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Produk - Admin TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #1a202c;
+        }
+        .sidebar a {
+            color: #a0aec0;
+            padding: 15px 20px;
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar a:hover {
+            background: #2d3748;
+            color: white;
+        }
+        .sidebar a.active {
+            background: #4c51bf;
+            color: white;
+            border-left: 4px solid #667eea;
+        }
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        .image-upload-wrapper {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f7fafc;
+        }
+        .image-upload-wrapper:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+        }
+        .image-upload-wrapper input {
+            display: none;
+        }
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .gallery-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-0">
+                <div class="text-center py-4 border-bottom border-secondary">
+                    <h4 class="text-white"><i class="fas fa-cog me-2"></i>Admin</h4>
+                </div>
+                <a href="/dashboard">
+                    <i class="fas fa-home me-2"></i>Dashboard
+                </a>
+                <a href="/products/add" class="active">
+                    <i class="fas fa-plus-circle me-2"></i>Tambah Produk
+                </a>
+                <a href="/admin/orders">
+                    <i class="fas fa-shopping-bag me-2"></i>Kelola Pesanan
+                </a>
+                <a href="/">
+                    <i class="fas fa-store me-2"></i>Lihat Toko
+                </a>
+                <a href="/logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </div>
+
+            <!-- Content -->
+            <div class="col-md-10 p-4" style="background: #f7fafc;">
+                <h2 class="mb-4"><i class="fas fa-plus-circle me-2"></i>Tambah Produk Baru</h2>
+                
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form action="/products/add-post" method="POST" enctype="multipart/form-data" id="productForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Nama Produk</label>
+                                        <input type="text" class="form-control" name="name" placeholder="Masukkan nama produk" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Harga (Rp)</label>
+                                        <input type="number" class="form-control" name="price" placeholder="Masukkan harga" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Deskripsi Produk</label>
+                                <textarea class="form-control" name="description" rows="4" placeholder="Masukkan deskripsi produk (spesifikasi, fitur, dll)"></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Gambar Utama Produk</label>
+                                <div class="image-upload-wrapper" onclick="document.getElementById('mainImage').click()">
+                                    <input type="file" id="mainImage" name="image" accept="image/*" onchange="previewMainImage(this)">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                    <p class="mb-0 text-muted">Klik untuk upload gambar utama</p>
+                                </div>
+                                <div id="mainImagePreview" class="mt-2" style="display: none;">
+                                    <img id="mainPreviewImg" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Gambar Tambahan (Bisa pilih lebih dari 1)</label>
+                                <div class="image-upload-wrapper" onclick="document.getElementById('additionalImages').click()">
+                                    <input type="file" id="additionalImages" name="additional_images" accept="image/*" multiple onchange="previewAdditionalImages(this)">
+                                    <i class="fas fa-images fa-2x text-muted mb-2"></i>
+                                    <p class="mb-0 text-muted">Klik untuk upload gambar tambahan (max 5)</p>
+                                </div>
+                                <div id="additionalPreview" class="image-gallery"></div>
+                                <input type="hidden" name="additional_images_json" id="additionalImagesJson">
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-save me-2"></i>Simpan Produk
+                                </button>
+                                <a href="/dashboard" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let additionalFiles = [];
+        
+        function previewMainImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('mainPreviewImg').src = e.target.result;
+                    document.getElementById('mainImagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        function previewAdditionalImages(input) {
+            const container = document.getElementById('additionalPreview');
+            container.innerHTML = '';
+            additionalFiles = [];
+            
+            if (input.files) {
+                const files = Array.from(input.files).slice(0, 5); // Max 5 images
+                
+                files.forEach((file, index) => {
+                    additionalFiles.push(file);
+                    
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var div = document.createElement('div');
+                        div.className = 'gallery-item';
+                        div.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button type="button" class="remove-btn" onclick="removeImage(${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        container.appendChild(div);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+        
+        function removeImage(index) {
+            // Note: This is a simplified version. In production, you'd want to properly handle file removal
+            const container = document.getElementById('additionalPreview');
+            if (container.children[index]) {
+                container.children[index].remove();
+            }
+        }
+        
+        document.getElementById('productForm').onsubmit = function() {
+            // Create FormData and append additional images
+            // The form will submit normally, but we need to handle additional images in the handler
+            return true;
+        };
+    </script>
+</body>
+</html>
+

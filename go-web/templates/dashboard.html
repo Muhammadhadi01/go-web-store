@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #2d3748;
+        }
+        .sidebar a {
+            color: white;
+            padding: 15px 20px;
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar a:hover {
+            background: #4a5568;
+        }
+        .sidebar a.active {
+            background: #4a5568;
+            border-left: 4px solid #667eea;
+        }
+        .stat-card {
+            border-radius: 10px;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-0">
+                <div class="text-center py-4 border-bottom border-secondary">
+                    <h4 class="text-white"><i class="fas fa-cog me-2"></i>Admin</h4>
+                    <p class="text-white-50 mb-0">{{.user}}</p>
+                </div>
+                <a href="/dashboard" class="active">
+                    <i class="fas fa-home me-2"></i>Dashboard
+                </a>
+                <a href="/products/add">
+                    <i class="fas fa-plus-circle me-2"></i>Tambah Produk
+                </a>
+                <a href="/admin/orders">
+                    <i class="fas fa-shopping-bag me-2"></i>Kelola Pesanan
+                </a>
+                <a href="/admin/wallet">
+                    <i class="fas fa-wallet me-2"></i>Kelola Saldo
+                </a>
+                <a href="/admin/messages">
+                    <i class="fas fa-envelope me-2"></i>Pesan Masuk
+                </a>
+                <a href="/">
+                    <i class="fas fa-store me-2"></i>Lihat Toko
+                </a>
+                <a href="/logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </div>
+
+            <!-- Content -->
+            <div class="col-md-10 p-4">
+                <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Admin</h2>
+                
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card bg-primary text-white p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">Total Produk</h6>
+                                    <h2 class="mb-0">{{.totalProducts}}</h2>
+                                </div>
+                                <i class="fas fa-box fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card bg-info text-white p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">Total Pesanan</h6>
+                                    <h2 class="mb-0">{{.totalOrders}}</h2>
+                                </div>
+                                <i class="fas fa-shopping-cart fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card bg-success text-white p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">Total Pendapatan</h6>
+                                    <h5 class="mb-0">Rp {{.totalRevenue}}</h5>
+                                </div>
+                                <i class="fas fa-money-bill fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card bg-warning text-white p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">Total User</h6>
+                                    <h2 class="mb-0">{{.totalUsers}}</h2>
+                                </div>
+                                <i class="fas fa-users fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                {{if .recentOrders}}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0"><i class="fas fa-history me-2"></i>Pesanan Terbaru</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{range .recentOrders}}
+                                    <tr>
+                                        <td>#{{.ID}}</td>
+                                        <td>{{.Username}}</td>
+                                        <td>Rp {{.Total}}</td>
+                                        <td>
+                                            {{if eq .Status "pending"}}
+                                            <span class="badge bg-warning">Pending</span>
+                                            {{else if eq .Status "paid"}}
+                                            <span class="badge bg-info">Dibayar</span>
+                                            {{else if eq .Status "processed"}}
+                                            <span class="badge bg-primary">Diproses</span>
+                                            {{else if eq .Status "shipped"}}
+                                            <span class="badge bg-info">Dikirim</span>
+                                            {{else if eq .Status "done"}}
+                                            <span class="badge bg-success">Selesai</span>
+                                            {{else}}
+                                            <span class="badge bg-secondary">{{.Status}}</span>
+                                            {{end}}
+                                        </td>
+                                        <td>{{.CreatedAt}}</td>
+                                        <td>
+                                            <a href="/admin/orders/detail?id={{.ID}}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {{end}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+
+                <!-- Products -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-box me-2"></i>Daftar Produk</h4>
+                    </div>
+                    <div class="card-body">
+                        <a href="/products/add" class="btn btn-primary mb-3">
+                            <i class="fas fa-plus me-1"></i>Tambah Produk
+                        </a>
+                        
+                        {{if .products}}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Gambar</th>
+                                        <th>Nama Produk</th>
+                                        <th>Harga</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{range .products}}
+                                    <tr>
+                                        <td>{{.ID}}</td>
+                                        <td>
+                                            <img src="/uploads/{{.Image}}" alt="{{.Name}}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
+                                        </td>
+                                        <td>{{.Name}}</td>
+                                        <td>Rp {{.Price}}</td>
+                                        <td>
+                                            <a href="/products/edit?id={{.ID}}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="/products/delete?id={{.ID}}" class="btn btn-sm btn-danger" onclick="return confirm('Hapus produk ini?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {{end}}
+                                </tbody>
+                            </table>
+                        </div>
+                        {{else}}
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle me-2"></i>Belum ada produk. Silakan tambah produk terlebih dahulu.
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

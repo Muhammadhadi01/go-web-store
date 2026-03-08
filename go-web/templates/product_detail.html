@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.product.Name}} - TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar { 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            background-color: #0d6efd;
+        }
+        
+        .product-detail-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+        
+        .product-card-main {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .main-image-container {
+            position: relative;
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .main-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+        
+        .main-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 30px;
+        }
+        
+        .product-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .product-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        
+        .product-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+        }
+        
+        .product-price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #666;
+        }
+        
+        .description-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .description-box h5 {
+            color: #1a1a2e;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .description-box p {
+            color: #495057;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+        
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+        }
+        
+        .features-list li {
+            padding: 10px 0;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .features-list li i {
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+        
+        .btn-add-cart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-add-cart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        .floating-cart {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-bag me-2"></i>TokoOnline
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/shop"><i class="fas fa-store me-1"></i>Produk</a>
+                <a class="nav-link" href="/orders"><i class="fas fa-box me-1"></i>Pesanan</a>
+                <a class="nav-link" href="/profile"><i class="fas fa-user me-1"></i>{{.user}}</a>
+                <a class="nav-link btn btn-light text-primary ms-2" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Floating Cart Button -->
+    <a href="/cart" class="btn btn-primary floating-cart d-flex align-items-center justify-content-center">
+        <i class="fas fa-shopping-cart fa-lg"></i>
+        {{if gt .cartCount 0}}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{.cartCount}}</span>
+        {{end}}
+    </a>
+
+    <!-- Product Detail -->
+    <div class="product-detail-container">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Beranda</a></li>
+                    <li class="breadcrumb-item"><a href="/shop" class="text-decoration-none">Shop</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{.product.Name}}</li>
+                </ol>
+            </nav>
+
+            <div class="row">
+                <!-- Image -->
+                <div class="col-lg-6 mb-4">
+                    <div class="product-card-main p-4">
+                        <div class="main-image-container">
+                            <img src="/uploads/{{.product.Image}}" class="main-image" alt="{{.product.Name}}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="col-lg-6">
+                    <div class="product-card-main p-4 product-info">
+                        <span class="product-category">PRODUK BARU</span>
+                        
+                        <h1 class="product-title">{{.product.Name}}</h1>
+                        
+                        <div class="product-price">
+                            Rp {{.product.Price}}
+                        </div>
+
+                        <!-- Description -->
+                        {{if .product.Description}}
+                        <div class="description-box">
+                            <h5><i class="fas fa-align-left"></i> Deskripsi Produk</h5>
+                            <p>{{.product.Description}}</p>
+                        </div>
+                        {{end}}
+
+                        <!-- Features -->
+                        <ul class="features-list">
+                            <li><i class="fas fa-check-circle"></i> 100% Produk Ori</li>
+                            <li><i class="fas fa-check-circle"></i> Kualitas Terjamin</li>
+                            <li><i class="fas fa-check-circle"></i> Garansi Resmi</li>
+                            <li><i class="fas fa-check-circle"></i> Pengiriman Cepat</li>
+                        </ul>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="/cart/add?id={{.product.ID}}" class="btn btn-primary btn-add-cart">
+                                <i class="fas fa-shopping-cart me-2"></i>Tambah ke Keranjang
+                            </a>
+                            <a href="/shop" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Lihat Produk Lain
+                            </a>
+                            <a href="/" class="btn btn-dark btn-lg">
+                                <i class="fas fa-home me-2"></i>Kembali ke Beranda
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 TokoOnline. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

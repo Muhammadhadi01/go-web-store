@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dompet Saya - TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+        .balance-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .transaction-in { color: green; }
+        .transaction-out { color: red; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand text-primary" href="/">
+                <i class="fas fa-shopping-bag me-2"></i>TokoOnline
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Beranda</a>
+                <a class="nav-link" href="/orders">Pesanan</a>
+                <a class="nav-link" href="/cart">Keranjang <span class="badge bg-primary">{{.cartCount}}</span></a>
+                <a class="btn btn-outline-primary ms-2" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Wallet Content -->
+    <div class="container py-5">
+        <h2 class="mb-4"><i class="fas fa-wallet me-2"></i>Dompet Saya</h2>
+        
+        <!-- Success/Error Messages -->
+        {{if .error}}
+        <div class="alert alert-danger">
+            {{if eq .error "invalid"}}Nominal tidak valid{{end}}
+            {{if eq .error "user_not_found"}}User tidak ditemukan{{end}}
+            {{if eq .error "insufficient"}}Saldo tidak cukup{{end}}
+            {{if eq .error "self_transfer"}}Tidak bisa transfer ke diri sendiri{{end}}
+        </div>
+        {{end}}
+        
+        {{if .success}}
+        <div class="alert alert-success">
+            {{if eq .success "topup"}}Permintaan topup telah dikirim, tunggu persetujuan admin!{{end}}
+            {{if eq .success "transfer"}}Transfer berhasil!{{end}}
+        </div>
+        {{end}}
+
+        <!-- Balance Card -->
+        <div class="card balance-card mb-4">
+            <div class="card-body text-center py-5">
+                <h5 class="mb-2">Saldo Tersedia</h5>
+                <h1 class="display-4 fw-bold">Rp {{.balance}}</h1>
+                <p class="mb-0"> Gunakan saldo untuk pembayaran yang lebih cepat </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Topup Form -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Topup Saldo</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/wallet/topup" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Nominal Topup</label>
+                                <input type="number" class="form-control" name="amount" placeholder="Masukkan nominal" min="10000" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Informasi Rekening</label>
+                                <div class="alert alert-info mb-0">
+                                    <p class="mb-1"><strong>Bank:</strong> BCA</p>
+                                    <p class="mb-1"><strong>Nomor Rekening:</strong> 1234567890</p>
+                                    <p class="mb-0"><strong>Atas Nama:</strong> TokoOnline</p>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-paper-plane me-2"></i>Kirim Permintaan Topup
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer Form -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>Transfer Saldo</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/wallet/transfer" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Username Tujuan</label>
+                                <input type="text" class="form-control" name="username" placeholder="Masukkan username tujuan" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nominal Transfer</label>
+                                <input type="number" class="form-control" name="amount" placeholder="Masukkan nominal" min="1000" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-paper-plane me-2"></i>Transfer Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Riwayat Transaksi</h5>
+            </div>
+            <div class="card-body">
+                {{if .transactions}}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jenis</th>
+                                <th>Deskripsi</th>
+                                <th>Jumlah</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{range .transactions}}
+                            <tr>
+                                <td>{{.CreatedAt}}</td>
+                                <td>
+                                    {{if eq .Type "topup"}}<span class="badge bg-info">Topup</span>{{end}}
+                                    {{if eq .Type "transfer_in"}}<span class="badge bg-success">Masuk</span>{{end}}
+                                    {{if eq .Type "transfer_out"}}<span class="badge bg-warning">Keluar</span>{{end}}
+                                    {{if eq .Type "payment"}}<span class="badge bg-primary">Pembayaran</span>{{end}}
+                                </td>
+                                <td>{{.Description}}</td>
+                                <td class="{{if or (eq .Type "topup") (eq .Type "transfer_in")}}text-success{{else}}text-danger{{end}}">
+                                    {{if or (eq .Type "topup") (eq .Type "transfer_in")}}+{{else}}-{{end}}Rp {{.Amount}}
+                                </td>
+                                <td>
+                                    {{if eq .Status "completed"}}<span class="badge bg-success">Berhasil</span>{{end}}
+                                    {{if eq .Status "pending"}}<span class="badge bg-warning">Menunggu</span>{{end}}
+                                    {{if eq .Status "rejected"}}<span class="badge bg-danger">Ditolak</span>{{end}}
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                    <p>Belum ada transaksi</p>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 TokoOnline. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Wallet - Admin TokoOnline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-bag me-2"></i>TokoOnline Admin
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">Dashboard</a>
+                <a class="nav-link" href="/admin/orders">Pesanan</a>
+                <a class="nav-link" href="/admin/coupons">Kupon</a>
+                <a class="nav-link active" href="/admin/wallet">Wallet</a>
+                <a class="btn btn-outline-light ms-2" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Wallet Content -->
+    <div class="container py-5">
+        <h2 class="mb-4"><i class="fas fa-wallet me-2"></i>Kelola Wallet</h2>
+
+        <div class="row">
+            <!-- Pending Topups -->
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Permintaan Topup Pending</h5>
+                    </div>
+                    <div class="card-body">
+                        {{if .pendingTopups}}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User</th>
+                                        <th>Nominal</th>
+                                        <th>Deskripsi</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{range .pendingTopups}}
+                                    <tr>
+                                        <td>#{{.ID}}</td>
+                                        <td>{{.Username}}</td>
+                                        <td class="text-success fw-bold">Rp {{.Amount}}</td>
+                                        <td>{{.Description}}</td>
+                                        <td>{{.CreatedAt}}</td>
+                                        <td>
+                                            <a href="/admin/wallet/approve?id={{.ID}}&action=approve" class="btn btn-success btn-sm" onclick="return confirm('Setuju topup ini?')">
+                                                <i class="fas fa-check"></i> Setuju
+                                            </a>
+                                            <a href="/admin/wallet/approve?id={{.ID}}&action=reject" class="btn btn-danger btn-sm" onclick="return confirm('Tolak topup ini?')">
+                                                <i class="fas fa-times"></i> Tolak
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {{end}}
+                                </tbody>
+                            </table>
+                        </div>
+                        {{else}}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <p>Tidak ada permintaan topup pending</p>
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Balances -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Saldo User</h5>
+            </div>
+            <div class="card-body">
+                {{if .userBalances}}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{range .userBalances}}
+                            <tr>
+                                <td>{{.Username}}</td>
+                                <td class="text-success fw-bold">Rp {{.Balance}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <p>Belum ada user dengan saldo</p>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 TokoOnline. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

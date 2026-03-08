@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Detail</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="p-4">
+<h1>Order #{{.id}}</h1>
+
+<h3>Items</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .items}}
+        <tr>
+            <td>{{.Name}}</td>
+            <td>Rp {{.Price}}</td>
+            <td>{{.Qty}}</td>
+            <td>Rp {{.Subtotal}}</td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+<p><strong>Total:</strong> Rp {{.total}}</p>
+<p><strong>Status:</strong> <span class="badge bg-warning">{{.status}}</span></p>
+<p><strong>Metode Pembayaran:</strong> 
+    {{if eq .PaymentMethod "saldo"}}
+        <span class="badge bg-success">Saldo</span>
+    {{else}}
+        <span class="badge bg-info">Transfer Bank/QRIS</span>
+    {{end}}
+</p>
+
+<h3>Payment Information</h3>
+<div class="alert alert-info">
+    <h5>Silakan transfer ke rekening berikut:</h5>
+    <p><strong>Bank:</strong> BCA</p>
+    <p><strong>Nomor Rekening:</strong> 1234567890</p>
+    <p><strong>Atas Nama:</strong> Toko Online Anda</p>
+    <p><strong>QRIS:</strong> <img src="/uploads/qris.png" alt="QRIS" style="max-width: 200px;"></p>
+    <p><strong>Total Transfer:</strong> Rp {{.total}}</p>
+</div>
+
+<h3>Payment Proof</h3>
+{{if and (eq .status "pending") (not .PaymentProof)}}
+<form action="/upload-proof" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="order_id" value="{{.id}}">
+    <div class="mb-3">
+        <label class="form-label">Upload Bukti Pembayaran:</label>
+        <input type="file" name="proof" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload Proof</button>
+</form>
+{{else if .PaymentProof}}
+<div class="alert alert-success">
+    <p><strong>✅ Bukti Pembayaran Sudah Diupload!</strong></p>
+    <p>Menunggu konfirmasi dari admin.</p>
+</div>
+<a href="/uploads/{{.PaymentProof}}" target="_blank">
+    <img src="/uploads/{{.PaymentProof}}" alt="Payment Proof" width="200" class="img-thumbnail">
+</a>
+{{else}}
+<p>Waiting for admin confirmation.</p>
+{{end}}
+
+<a href="/orders" class="btn btn-secondary mt-3">Back to Orders</a>
+<a href="/" class="btn btn-primary mt-3 ms-2"><i class="fas fa-home me-1"></i>Kembali ke Beranda</a>
+</body>
+</html>
